@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+sqlmodel
+
+# command for running the application
+# uvicorn main:app --reload
+
+# command for downloading dependencies
+# pip install -r requirements.txt
+
+# command for creating command based file using
+# ni fileName.py (powershell command)
