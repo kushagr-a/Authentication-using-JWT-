@@ -3,7 +3,9 @@ from sqlmodel import Session
 
 import auth
 from database import get_session
+from middleware.verifyUser import verify_user
 from models import User
+import models
 import schemas
 
 auth_router = APIRouter(
@@ -118,6 +120,57 @@ def login(
         print(f"Error during login: {e}")
 
         session.rollback() # Rollback the session in case of an error to avoid leaving the session in an inconsistent state
+        raise HTTPException(
+            status_code=500, 
+            detail="Internal Server Error"
+        )
+
+
+# Protected endpoint to get the current user
+@auth_router.get("/profile")
+def get_profile(
+    current_user: models.User = Depends(verify_user)
+):
+    try:
+        # Return the current user's profile information
+        
+        return {
+            "message": "welcome to your profile!",
+            "user": {
+                "id": current_user.id, # Return the current user's ID
+                "email": current_user.email # Return the current user's email
+            }
+        }
+
+    except Exception as e:
+        print(f"Error fetching profile: {e}")
+
+        raise HTTPException(
+            status_code=500, 
+            detail="Internal Server Error"
+        )
+
+
+# logout endpoint
+@auth_router.post("/logout")
+def logout(response: Response):
+
+    try:
+        # Clear the JWT toekn cokkie by setting it to an empty string and expiring it immediately
+        response.delete_cookie(
+            key = "access_token",
+            path = "/",
+            httponly = True,
+            samesite = "lax", # Set to "lax" to allow the cookie to be sent with top-level navigations and GET requests initiated by third-party websites
+        )
+
+        return {
+            "message": "Logged out successfully"
+        }
+
+    except Exception as e:
+        print(f"Error during logout: {e}")
+
         raise HTTPException(
             status_code=500, 
             detail="Internal Server Error"
